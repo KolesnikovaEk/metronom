@@ -38,4 +38,4 @@ source .venv/bin/activate
 pip install -r requirements.txt
 
 # 5) Запустить приложение
-python metronome.py
+python src/metronome.py

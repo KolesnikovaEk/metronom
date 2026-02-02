@@ -10,6 +10,18 @@ from PyQt5 import QtWidgets
 from PyQt5.QtWidgets import QApplication, QMainWindow, QLabel, QTableWidgetItem
 from PyQt5.QtWidgets import QInputDialog, QFileDialog, QMainWindow, QVBoxLayout, QWidget
 from PyQt5.QtGui import QPainter, QColor, QPixmap
+from pathlib import Path
+
+
+BASE_DIR = Path(__file__).resolve().parent
+ROOT_DIR = BASE_DIR.parent
+ASSETS_DIR = ROOT_DIR / "assets"
+AUDIO_DIR = ASSETS_DIR / "audio"
+IMAGES_DIR = ASSETS_DIR / "images"
+UI_DIR = ROOT_DIR / "ui"
+DATA_DIR = ROOT_DIR / "data"
+LOGS_DIR = ROOT_DIR / "logs"
+LOGS_DIR.mkdir(exist_ok=True)
 
 
 class Window(QWidget):  # класс для открытия новой формы с картинкой
@@ -17,7 +29,7 @@ class Window(QWidget):  # класс для открытия новой форм
         super().__init__()
         layout = QVBoxLayout()
         self.setWindowTitle('Картинка метронома')
-        self.pixmap = QPixmap('metronome.jpg')
+        self.pixmap = QPixmap(str(IMAGES_DIR / "metronome.jpg"))
         self.pixmap = self.pixmap.scaled(self.pixmap.width() // 2, self.pixmap.height() // 2)
         self.label = QLabel(self)
         self.label.move(300, 300)
@@ -31,8 +43,8 @@ class MyWidget(QMainWindow):
     def __init__(self):
         super().__init__()
         self.w = None
-        self.f = open("metronome.txt", 'w')  # открытие текствого файла для хранения изменений в базах данных
-        uic.loadUi('metronome.ui', self)
+        self.f = open(LOGS_DIR / "metronome.txt", "w", encoding="utf-8")
+        uic.loadUi(str(UI_DIR / "metronome.ui"), self)
         self.setStyleSheet("background-color: rgb(161, 225, 229)")
         self.pushButton_pic.clicked.connect(self.forma)
         self.pushButton_changes.clicked.connect(self.changes)
@@ -82,27 +94,27 @@ class MyWidget(QMainWindow):
         self.comboBoxcolour.addItems(['без цвета', 'красный', 'белый', 'зелёный', 'синий', 'рандомный'])
         self.comboBoxrazm.addItems(['без размера', '2/4', '3/4', '4/4', '5/4', '3/8', '6/8'])
         self.do_paint_1 = self.do_paint_2 = False
-        self.v1(os.path.join(os.getcwd(), 'зв1.mp3'))
+        self.v1(AUDIO_DIR / "zv1.mp3")
         self.playdv1.clicked.connect(self.playerv1.play)
-        self.v2(os.path.join(os.getcwd(), 'зв2.mp3'))
+        self.v2(AUDIO_DIR / "zv2.mp3")
         self.playdv2.clicked.connect(self.playerv2.play)
-        self.v3(os.path.join(os.getcwd(), 'зв3.mp3'))
+        self.v3(AUDIO_DIR / "zv3.mp3")
         self.playdv3.clicked.connect(self.playerv3.play)
-        self.v4(os.path.join(os.getcwd(), 'зв4.mp3'))
+        self.v4(AUDIO_DIR / "zv4.mp3")
         self.playdv4.clicked.connect(self.playerv4.play)
-        self.v5(os.path.join(os.getcwd(), 'зв5.mp3'))
+        self.v5(AUDIO_DIR / "zv5.mp3")
         self.playdv5.clicked.connect(self.playerv5.play)
-        self.v6(os.path.join(os.getcwd(), 'зв6.mp3'))
+        self.v6(AUDIO_DIR / "zv6.mp3")
         self.playdv6.clicked.connect(self.playerv6.play)
-        self.v7(os.path.join(os.getcwd(), 'зв7.mp3'))
+        self.v7(AUDIO_DIR / "zv7.mp3")
         self.playdv7.clicked.connect(self.playerv7.play)
-        self.v8(os.path.join(os.getcwd(), 'зв8.mp3'))
+        self.v8(AUDIO_DIR / "zv8.mp3")
         self.playdv8.clicked.connect(self.playerv8.play)
         self.label_10.move(5000, 5000)
         self.pushButton_start.clicked.connect(self.func)
         self.pushButton_stop.clicked.connect(self.funcend)
-        self.con = sqlite3.connect("metronome.sqlite")
-        self.con2 = sqlite3.connect("metronome_size.sqlite")
+        self.con = sqlite3.connect(str(DATA_DIR / "metronome.sqlite"))
+        self.con2 = sqlite3.connect(str(DATA_DIR / "metronome_size.sqlite"))
         self.pushButton_starttable1.clicked.connect(self.update_result)
         self.tableWidget.itemChanged.connect(self.item_changed)
         self.pushButton_stoptable1.clicked.connect(self.save_results)
@@ -132,12 +144,12 @@ class MyWidget(QMainWindow):
 
     def changes(self):  # функция, для вывода текстового файла в приложение
         self.f.close()
-        f = open('metronome.txt')
+        f = open(LOGS_DIR / "metronome.txt", "r", encoding="utf-8")
         re = f.readlines()
         for i in re:
             self.textEdit.append(i.strip())
         f.close()
-        self.f = open("metronome.txt", 'w')
+        self.f = open(LOGS_DIR / "metronome.txt", "w", encoding="utf-8")
         
     def forma(self, checked):  # функция, для открытия новой формы с картинкой
         if self.w is None:
@@ -718,49 +730,49 @@ class MyWidget(QMainWindow):
 
     # подключение звуков
     def v1(self, filename):
-        media = QtCore.QUrl.fromLocalFile(filename)
+        media = QtCore.QUrl.fromLocalFile(str(filename))
         content = QtMultimedia.QMediaContent(media)
         self.playerv1 = QtMultimedia.QMediaPlayer()
         self.playerv1.setMedia(content)
 
     def v2(self, filename):
-        media = QtCore.QUrl.fromLocalFile(filename)
+        media = QtCore.QUrl.fromLocalFile(str(filename))
         content = QtMultimedia.QMediaContent(media)
         self.playerv2 = QtMultimedia.QMediaPlayer()
         self.playerv2.setMedia(content)
 
     def v3(self, filename):
-        media = QtCore.QUrl.fromLocalFile(filename)
+        media = QtCore.QUrl.fromLocalFile(str(filename))
         content = QtMultimedia.QMediaContent(media)
         self.playerv3 = QtMultimedia.QMediaPlayer()
         self.playerv3.setMedia(content)
         
     def v4(self, filename):
-        media = QtCore.QUrl.fromLocalFile(filename)
+        media = QtCore.QUrl.fromLocalFile(str(filename))
         content = QtMultimedia.QMediaContent(media)
         self.playerv4 = QtMultimedia.QMediaPlayer()
         self.playerv4.setMedia(content)
 
     def v5(self, filename):
-        media = QtCore.QUrl.fromLocalFile(filename)
+        media = QtCore.QUrl.fromLocalFile(str(filename))
         content = QtMultimedia.QMediaContent(media)
         self.playerv5 = QtMultimedia.QMediaPlayer()
         self.playerv5.setMedia(content)
         
     def v6(self, filename):
-        media = QtCore.QUrl.fromLocalFile(filename)
+        media = QtCore.QUrl.fromLocalFile(str(filename))
         content = QtMultimedia.QMediaContent(media)
         self.playerv6 = QtMultimedia.QMediaPlayer()
         self.playerv6.setMedia(content)
         
     def v7(self, filename):
-        media = QtCore.QUrl.fromLocalFile(filename)
+        media = QtCore.QUrl.fromLocalFile(str(filename))
         content = QtMultimedia.QMediaContent(media)
         self.playerv7 = QtMultimedia.QMediaPlayer()
         self.playerv7.setMedia(content)
         
     def v8(self, filename):
-        media = QtCore.QUrl.fromLocalFile(filename)
+        media = QtCore.QUrl.fromLocalFile(str(filename))
         content = QtMultimedia.QMediaContent(media)
         self.playerv8 = QtMultimedia.QMediaPlayer()
         self.playerv8.setMedia(content)
